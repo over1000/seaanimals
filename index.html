@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Learning - Fixed Mobile</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-rwdImageMaps/1.6/jquery.rwdImageMaps.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; background-color: #ffffff; font-family: sans-serif; }
+        .instruction { background: #333; color: white; padding: 10px; font-size: 14px; position: relative; z-index: 2000; }
+        
+        /* الحاوية يجب أن تكون مضبوطة بدقة */
+        .image-container { 
+            position: relative; 
+            display: inline-block; 
+            margin: 20px auto; 
+            max-width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            z-index: 1;
+        }
+
+        /* مربع التركيز المطور */
+        #highlight-box {
+            position: absolute;
+            pointer-events: none;
+            /* استخدام shadow ضخم لتغطية الشاشة */
+            box-shadow: 0 0 0 5000px rgba(0, 0, 0, 0.7); 
+            z-index: 1000;
+            display: none;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* إخفاء أي زيادة خارج الحاوية لضمان عدم ظهور شريط تمرير */
+        .outer-wrapper { overflow: hidden; position: relative; width: 100%; }
+
+        area { cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">أنقر على مكبر الصوت او الكلمة لسماع النطق</div>
+
+    <div class="outer-wrapper">
+        <div class="image-container" id="container">
+            <div id="highlight-box"></div>
+            <img src="seaanimals.png" usemap="#image-map" id="colorImage">
+            <map name="image-map">
+    <area onclick="speak('SEA ANIMALS', this)" coords="347,147,1145,254" shape="rect">
+    <area onclick="speak('WHALE', this)" coords="342,274,81,352" shape="rect">
+    <area onclick="speak('SCALES', this)" coords="473,339,701,394" shape="rect">
+    <area onclick="speak('DORSAL FINS', this)" coords="828,277,1104,377" shape="rect">
+    <area onclick="speak('CAUDAL FIN', this)" coords="905,384,1126,518" shape="rect">
+    <area onclick="speak('EYES', this)" coords="408,399,573,437" shape="rect">
+    <area onclick="speak('MOUTH', this)" coords="425,442,564,527" shape="rect">
+    <area onclick="speak('SEAHORSE', this)" coords="420,441,133,485" shape="rect">
+    <area onclick="speak('WALRUS', this)" coords="1045,570,1331,632" shape="rect">
+    <area onclick="speak('PECTORAL FIN', this)" coords="500,543,701,631" shape="rect">
+    <area onclick="speak('PELVIC FIN', this)" coords="871,568,1036,667" shape="rect">
+    <area onclick="speak('ANGELFISH', this)" coords="917,671,473,723" shape="rect">
+    <area onclick="speak('PUFFER FISH', this)" coords="335,617,82,726" shape="rect">
+    <area onclick="speak('TENTACLE', this)" coords="370,730,690,800" shape="rect">
+    <area onclick="speak('STARFISH', this)" coords="1069,771,1357,839" shape="rect">
+    <area onclick="speak('SEAL', this)" coords="1089,884,1332,972" shape="rect">
+    <area onclick="speak('CLAW', this)" coords="1134,1043,927,1099" shape="rect">
+    <area onclick="speak('OCTOPUS', this)" coords="910,1029,625,1142" shape="rect">
+    <area onclick="speak('SHRIMP', this)" coords="370,1027,584,1139" shape="rect">
+    <area onclick="speak('LOBSTER', this)" coords="408,938,73,1013" shape="rect">
+    <area onclick="speak('CHELIPED', this)" coords="916,1107,1190,1172" shape="rect">
+    <area onclick="speak('EEL', this)" coords="1110,1254,1338,1335" shape="rect">
+    <area onclick="speak('CRAB', this)" coords="684,1333,954,1417" shape="rect">
+    <area onclick="speak('JELLYFISH', this)" coords="425,1370,67,1423" shape="rect">
+    <area onclick="speak('GILLS', this)" coords="643,1310,279,1367" shape="rect">
+    <area onclick="speak('DOLPHIN', this)" coords="954,1495,1301,1580" shape="rect">
+    <area onclick="speak('SHARK', this)" coords="633,1638,934,1719" shape="rect">
+    <area onclick="speak('CLOWNFISH', this)" coords="548,1676,162,1819" shape="rect">
+    <area onclick="speak('GILLS', this)" coords="921,1470,716,1527" shape="rect">
+</map>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#colorImage').rwdImageMaps();
+            
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.getVoices();
+            }, {once: true});
+        });
+
+        function speak(word, element) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.9;
+
+            msg.onend = function() {
+                document.getElementById('highlight-box').style.display = 'none';
+            };
+            
+            window.speechSynthesis.speak(msg);
+
+            // استدعاء وظيفة التظليل مع تأخير بسيط لضمان دقة الحسابات على الموبايل
+            setTimeout(function() {
+                showHighlight(element);
+            }, 10);
+        }
+
+        function showHighlight(areaElement) {
+            var img = document.getElementById('colorImage');
+            var highlight = document.getElementById('highlight-box');
+            
+            // قراءة الإحداثيات الحالية (التي تم تعديلها بواسطة مكتبة rwdImageMaps)
+            var currentCoords = areaElement.coords.split(',');
+            var xCoords = [], yCoords = [];
+
+            for (var i = 0; i < currentCoords.length; i += 2) {
+                xCoords.push(parseFloat(currentCoords[i]));
+                yCoords.push(parseFloat(currentCoords[i+1]));
+            }
+
+            var minX = Math.min(...xCoords);
+            var maxX = Math.max(...xCoords);
+            var minY = Math.min(...yCoords);
+            var maxY = Math.max(...yCoords);
+
+            // تحديد الموقع بدقة متناهية بالنسبة للحاوية
+            highlight.style.left = minX + "px";
+            highlight.style.top = minY + "px";
+            highlight.style.width = (maxX - minX) + "px";
+            highlight.style.height = (maxY - minY) + "px";
+            
+            highlight.style.display = "block";
+        }
+    </script>
+</body>
+</html>
